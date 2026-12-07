@@ -11,7 +11,7 @@ MapCheckPT/
 ├─ ViewComponents/       # (chưa có)
 ├─ Helpers/              # (chưa có)
 ├─ Views/ (Home, Shared)
-├─ Database/Migrations/  # *.up.sql / *.down.sql (chưa có)
+├─ Database/Migrations/  # *.up.sql / *.down.sql (DatabaseMigrator chạy .up lúc khởi động)
 ├─ App_Data/             # mapcheckpt.db — gitignore (chưa có)
 ├─ wwwroot/ (css, js, lib/bootstrap — vendored, không sửa)
 └─ Properties/launchSettings.json
@@ -22,7 +22,7 @@ MapCheckPT/
 |---|---|
 | Microsoft.NET.Sdk.Web (net10.0) | MVC + Razor + static assets |
 | Bootstrap 5 (wwwroot/lib) | UI layout |
-| _Truy cập SQLite — CHƯA CHỐT_ | Microsoft.Data.Sqlite(+Dapper) hoặc EF Core Sqlite → ADR trong decision-log |
+| Truy cập SQLite | Microsoft.Data.Sqlite + Dapper (ADR 2026-12-07); migration SQL qua `Helpers/DatabaseMigrator` |
 | _Thư viện bản đồ — CHƯA CHỐT_ | Leaflet/OpenLayers/… → ADR |
 
 ## Quy ước

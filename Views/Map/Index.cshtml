@@ -5,21 +5,109 @@
 
 @section Styles {
     @* Mở sẵn kết nối tới máy chủ ảnh bản đồ để ô đầu tiên tải nhanh hơn. *@
-    <link rel="preconnect" href="https://tile.openstreetmap.org" />
-    <link rel="preconnect" href="https://server.arcgisonline.com" />
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <link rel="preconnect" href="https://tiles.stadiamaps.com" crossorigin />
+    <link rel="preconnect" href="https://server.arcgisonline.com" crossorigin />
+    @* Leaflet 1.9.4 tự host (wwwroot/lib/leaflet) — không phụ thuộc CDN. *@
+    <link rel="stylesheet" href="~/lib/leaflet/leaflet.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/map.css" asp-append-version="true" />
 }
 
 <div id="map" class="map-view" data-lat="16.0471" data-lng="108.2068" data-zoom="6"
+     data-places-url="@Url.Action("Places", "Map")"
+     data-delete-url="@Url.Action("DeletePlace", "Map")"
      aria-label="Bản đồ">
     <div class="map-loading" role="status" hidden>Đang tải bản đồ…</div>
 </div>
 <noscript>Cần bật JavaScript để xem bản đồ.</noscript>
 
+@* Token chống CSRF cho các fetch POST (đọc bởi map-features.js). *@
+<div id="map-antiforgery" hidden>@Html.AntiForgeryToken()</div>
+
+@* Menu chuột phải — JS đặt vị trí + toạ độ. *@
+<div id="map-ctx" class="map-ctx" role="menu" hidden>
+    <div class="map-ctx-coords" data-ctx-coords></div>
+    <button type="button" role="menuitem" data-ctx-action="copy">Sao chép toạ độ</button>
+    <button type="button" role="menuitem" data-ctx-action="zoom">Phóng to tại đây</button>
+    <button type="button" role="menuitem" data-ctx-action="pin">Đặt ghim tạm</button>
+    <button type="button" role="menuitem" data-ctx-action="save">Lưu địa điểm…</button>
+    <hr />
+    <button type="button" role="menuitem" data-ctx-action="fengshui">Xem phong thủy</button>
+</div>
+
+@* Bảng phong thủy: la bàn 24 sơn + Bát trạch theo năm sinh. *@
+<aside id="fs-panel" class="fs-panel card shadow" aria-label="Phong thủy" hidden>
+    <div class="card-header d-flex align-items-center">
+        <strong class="me-auto">Phong thủy</strong>
+        <button type="button" class="btn-close" data-fs-action="close" aria-label="Đóng"></button>
+    </div>
+    <div class="card-body small">
+        <div class="text-muted mb-2" data-fs-coords></div>
+
+        <label for="fs-facing" class="form-label mb-1">Hướng nhà (độ, 0° = Bắc)</label>
+        <div class="d-flex gap-2 align-items-center mb-1">
+            <input type="range" class="form-range" id="fs-facing" min="0" max="359" step="1" value="180" />
+            <input type="number" class="form-control form-control-sm fs-deg" id="fs-facing-num" min="0" max="359" step="1" value="180" aria-label="Độ" />
+        </div>
+        <div class="mb-3" data-fs-facing-info></div>
+
+        <div class="mb-2">
+            <label for="fs-name" class="form-label mb-1">Họ tên gia chủ</label>
+            <input type="text" class="form-control form-control-sm" id="fs-name" maxlength="60" placeholder="VD: Nguyễn Văn A" autocomplete="off" />
+        </div>
+        <div class="row g-2 mb-2">
+            <div class="col-6">
+                <label for="fs-year" class="form-label mb-1">Năm sinh (âm lịch)</label>
+                <input type="number" class="form-control form-control-sm" id="fs-year" min="1900" max="2100" placeholder="VD: 1990" />
+            </div>
+            <div class="col-6">
+                <label for="fs-gender" class="form-label mb-1">Giới tính</label>
+                <select class="form-select form-select-sm" id="fs-gender">
+                    <option value="male">Nam</option>
+                    <option value="female">Nữ</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-text mb-2">Sinh trước Tết Nguyên đán thì nhập năm trước đó.</div>
+
+        <div data-fs-result></div>
+    </div>
+</aside>
+
+@* Form lưu địa điểm — fetch gửi FormData; JS hỏng thì submit thật (fallback). *@
+<div class="modal fade" id="place-modal" tabindex="-1" aria-labelledby="place-modal-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content" id="place-form" asp-controller="Map" asp-action="SavePlace" method="post">
+            <div class="modal-header">
+                <h5 class="modal-title" id="place-modal-title">Lưu địa điểm</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body">
+                <div class="text-muted small mb-2" data-place-coords></div>
+                <input type="hidden" name="Lat" />
+                <input type="hidden" name="Lng" />
+                <div class="mb-3">
+                    <label for="place-name" class="form-label">Tên <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="place-name" name="Name" maxlength="100" required />
+                </div>
+                <div class="mb-1">
+                    <label for="place-note" class="form-label">Ghi chú</label>
+                    <textarea class="form-control" id="place-note" name="Note" rows="3" maxlength="500"></textarea>
+                </div>
+                <div class="text-danger small" data-place-error hidden></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Huỷ</button>
+                <button type="submit" class="btn btn-success">Lưu</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="map-toast" class="map-toast" role="status" aria-live="polite" hidden></div>
+
 @section Scripts {
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="~/lib/leaflet/leaflet.js" asp-append-version="true"></script>
     <script src="~/js/map.js" asp-append-version="true"></script>
+    <script src="~/js/fengshui.js" asp-append-version="true"></script>
+    <script src="~/js/map-features.js" asp-append-version="true"></script>
 }

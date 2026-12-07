@@ -16,6 +16,7 @@
 | Tiện ích | `Helpers/` |
 | JS/CSS riêng | `wwwroot/js/`, `wwwroot/css/` |
 | Script DB | `Database/Migrations/*.up.sql` + `.down.sql` |
+| Deploy | `deploy/` — `deploy\deploy.cmd` (IIS 10.0.60.52:9003), `-Rollback` |
 
 ## Cấm tuyệt đối
 - Trộn UI với nghiệp vụ; query trong Controller/View; file ngoài cấu trúc trên.
