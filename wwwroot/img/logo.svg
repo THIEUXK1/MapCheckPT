@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="MapCheckPT">
+  <!-- Ghim bản đồ -->
+  <path d="M32 2C19.3 2 9 12.1 9 24.6 9 41.5 32 62 32 62s23-20.5 23-37.4C55 12.1 44.7 2 32 2z" fill="#1f4d3f"/>
+  <!-- Mặt la bàn -->
+  <circle cx="32" cy="24.5" r="15" fill="#f4ead2" stroke="#c9a24a" stroke-width="2.5"/>
+  <g stroke="#1f4d3f" stroke-width="1.6" stroke-linecap="round">
+    <line x1="32" y1="11.5" x2="32" y2="14.5"/>
+    <line x1="32" y1="34.5" x2="32" y2="37.5"/>
+    <line x1="19" y1="24.5" x2="22" y2="24.5"/>
+    <line x1="42" y1="24.5" x2="45" y2="24.5"/>
+  </g>
+  <!-- Kim: bắc đỏ, nam xanh ngọc -->
+  <polygon points="32,14.5 36,24.5 28,24.5" fill="#b03a2e"/>
+  <polygon points="32,34.5 36,24.5 28,24.5" fill="#1f4d3f"/>
+  <circle cx="32" cy="24.5" r="2.4" fill="#c9a24a" stroke="#fff" stroke-width="1"/>
+</svg>

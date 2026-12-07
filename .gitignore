@@ -4,3 +4,8 @@ obj/
 *.user
 *.suo
 .env
+*.log
+App_Data/*.db
+App_Data/*.db-*
+.claude/settings.local.json
+.claude/pending/

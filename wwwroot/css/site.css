@@ -29,3 +29,12 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+/* Logo / thương hiệu */
+.brand { display: inline-flex; align-items: center; gap: .5rem; font-weight: 800; color: #1f4d3f; letter-spacing: -.01em; }
+.brand:hover, .brand:focus { color: #143429; }
+.brand .brand-accent { color: #c9a24a; }
+
+/* Trang toàn màn hình (ViewData["FullPage"]) — header cố định chiều cao, phần còn lại cho nội dung */
+body.page-full { margin-bottom: 0; height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+body.page-full > header { flex: 0 0 auto; }
+body.page-full > .page-full-main { flex: 1 1 auto; min-height: 0; position: relative; }
